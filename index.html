@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="theme-color" content="#0f1115">
+<title>Habits</title>
+<link rel="apple-touch-icon" id="touchicon">
+<link rel="icon" id="favicon">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#20242d;--txt:#f2f4f8;--mut:#8b93a3;--acc:#5eead4;--acc2:#818cf8;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,Helvetica,Arial,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 96px);max-width:560px;margin:0 auto}
+h1{font-size:26px;margin:0 0 2px;letter-spacing:-.5px}
+h2{font-size:17px;margin:0}
+.sub{color:var(--mut);font-size:14px;margin-bottom:16px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px}
+.hero{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#1b2a3a,#241f3d)}
+.ring{position:relative;width:84px;height:84px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.hero .t{font-size:17px;font-weight:600}
+.hero .s{font-size:13px;color:var(--mut);margin-top:4px}
+.quote{font-size:15px;line-height:1.45}
+.quote small{display:block;color:var(--mut);margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}
+.link{background:none;border:0;color:var(--acc);font-size:14px;padding:6px 4px}
+.habit{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.habit.off{opacity:.45}
+.check{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #343a47;background:var(--card2);font-size:21px;color:#fff;display:flex;align-items:center;justify-content:center;transition:.15s;font-weight:700}
+.check.part{border-color:var(--warn);font-size:14px}
+.check.on{background:var(--ok);border-color:var(--ok);transform:scale(1.04)}
+.info{flex:1;min-width:0}
+.name{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cue{font-size:12.5px;color:var(--acc2);margin-top:2px}
+.meta{font-size:12.5px;color:var(--mut);margin-top:2px}
+.dots{display:flex;gap:5px;margin-top:8px}
+.dot{width:20px;text-align:center;font-size:9.5px;color:var(--mut)}
+.dot i{display:block;width:12px;height:12px;border-radius:50%;background:#2a2f3b;margin:0 auto 3px}
+.dot i.on{background:var(--ok)}
+.dot i.part{background:var(--warn)}
+.dot i.off{opacity:.25}
+.dot.today i{box-shadow:0 0 0 2px var(--acc)}
+input[type=text],input[type=time],input[type=number],textarea{background:var(--card2);color:var(--txt);border:1px solid #2f3541;border-radius:12px;padding:12px;font-size:16px;width:100%;font-family:inherit}
+textarea{resize:none;margin-top:10px}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b1020;font-weight:700;border:0;border-radius:12px;padding:12px 16px;font-size:15px}
+.btn.alt{background:var(--card2);color:var(--txt)}
+.btn.full{width:100%;margin-top:6px}
+.btn.danger{background:#3a2226;color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--card2);border:0;color:var(--txt);border-radius:999px;padding:8px 12px;font-size:13.5px}
+.chip.sel{background:var(--acc2);color:#0b1020;font-weight:700}
+.note{color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:8px}
+.empty{text-align:center;color:var(--mut);padding:24px 8px}
+.lbl{font-size:13px;color:var(--mut);margin:8px 0 6px}
+.moods{display:flex;gap:8px;justify-content:space-between}
+.mood{flex:1;font-size:26px;padding:8px 0;border-radius:14px;border:2px solid transparent;background:var(--card2)}
+.mood.sel{border-color:var(--acc)}
+.bar{height:8px;background:#2a2f3b;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .4s}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:10px}
+.cell{aspect-ratio:1;border-radius:5px;background:#232834}
+.cell.l1{background:#134e4a}.cell.l2{background:#0f766e}.cell.l3{background:#14b8a6}.cell.l4{background:#5eead4}
+.cell.fut{background:transparent}
+.cell.today{outline:2px solid var(--acc2)}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.badge{text-align:center;font-size:11px;color:var(--mut);background:var(--card2);border-radius:14px;padding:10px 4px}
+.badge span{display:block;font-size:26px;margin-bottom:4px;filter:grayscale(1);opacity:.35}
+.badge.got{color:var(--txt)}
+.badge.got span{filter:none;opacity:1}
+.stat{padding:12px 0;border-top:1px solid #262b36}
+.stat:first-child{border-top:0}
+.timer{font-size:68px;font-weight:700;text-align:center;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:10px 0}
+.seg{display:flex;gap:8px;justify-content:center}
+.moodstrip{display:flex;gap:4px;justify-content:space-between;font-size:18px;margin-top:10px}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #262b36}
+.mrow:first-of-type{border-top:0}
+.mrow .btn{padding:8px 12px;font-size:14px;margin-left:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(24,27,34,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;justify-content:space-around;padding:8px 6px calc(env(safe-area-inset-bottom) + 8px);border-top:1px solid #262b36}
+nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;flex:1}
+nav button span{font-size:22px}
+nav button.on{color:var(--acc)}
+section{display:none}
+section.on{display:block}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);background:#2b3142;color:var(--txt);padding:12px 14px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;transform:translateY(10px);z-index:9;text-align:center}
+#toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<section id="t-today" class="on">
+  <h1 id="greet">Hallo</h1>
+  <div class="sub" id="date"></div>
+  <div class="card hero">
+    <div class="ring">
+      <svg width="84" height="84" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="36" fill="none" stroke="#2a3040" stroke-width="9"/>
+        <circle id="arc" cx="42" cy="42" r="36" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2" style="transition:stroke-dashoffset .4s"/>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs>
+      </svg>
+      <b id="pct">0%</b>
+    </div>
+    <div>
+      <div class="t" id="heroT">Heute</div>
+      <div class="s" id="heroS"></div>
+    </div>
+  </div>
+  <div class="card quote"><span id="q"></span><small id="qlbl">Impuls des Tages</small></div>
+  <div class="head"><h2>Heute</h2></div>
+  <div id="list"></div>
+  <div class="head"><h2>Wie war dein Tag?</h2></div>
+  <div class="card">
+    <div class="moods" id="moods"></div>
+    <textarea id="moodNote" rows="2" maxlength="200" placeholder="Ein Satz zum Tag (optional)"></textarea>
+  </div>
+</section>
+
+<section id="t-stats">
+  <h1>Statistik</h1>
+  <div class="sub">Dein Fortschritt auf einen Blick</div>
+  <div class="card" id="levelCard"></div>
+  <div class="card">
+    <h2>Letzte 12 Wochen</h2>
+    <div class="heat" id="heat"></div>
+    <div class="note">Je heller, desto mehr deiner geplanten Habits hast du an dem Tag erledigt. Spalten sind Wochen, Zeilen Mo bis So.</div>
+  </div>
+  <div class="card" id="weekCard"></div>
+  <div class="card">
+    <h2>Abzeichen</h2>
+    <div class="badges" id="badges"></div>
+  </div>
+  <div class="card">
+    <h2>Pro Habit</h2>
+    <div id="perHabit"></div>
+  </div>
+  <div class="card">
+    <h2>Stimmung (14 Tage)</h2>
+    <div class="moodstrip" id="moodStrip"></div>
+  </div>
+</section>
+
+<section id="t-focus">
+  <h1>Fokus</h1>
+  <div class="sub">Pomodoro-Timer: konzentriert arbeiten, dann Pause</div>
+  <div class="card">
+    <div class="seg" id="presets"></div>
+    <div class="timer" id="clock">25:00</div>
+    <div class="sub" id="phase" style="text-align:center;margin:0 0 12px">Fokus</div>
+    <div class="row">
+      <button class="btn" id="tStart" style="flex:2">Start</button>
+      <button class="btn alt" id="tReset" style="flex:1">Reset</button>
+    </div>
+    <div class="note" id="focusToday"></div>
+    <div class="note">Lass die App während des Timers offen. Wenn dein iPhone sie im Hintergrund pausiert, zeigt der Timer beim Zurückkommen trotzdem die richtige Zeit. Jede fertige Fokus-Runde gibt Bonus-XP.</div>
+  </div>
+</section>
+
+<section id="t-manage">
+  <h1>Verwalten</h1>
+  <div class="sub">Habits, Erinnerung und Backup</div>
+
+  <div class="head"><h2>Neuer Habit</h2></div>
+  <div class="card">
+    <div class="row">
+      <input type="text" id="newEmoji" value="⭐" maxlength="4" style="width:64px;text-align:center">
+      <input type="text" id="newName" placeholder="z. B. 10 Min lesen" maxlength="40">
+    </div>
+    <div class="lbl">Auslöser (Habit-Stacking): „Nach …“</div>
+    <input type="text" id="newCue" list="cues" placeholder="z. B. dem Aufstehen" maxlength="40">
+    <datalist id="cues"></datalist>
+    <div class="lbl">Ziel pro Tag (z. B. 8 für 8 Gläser Wasser)</div>
+    <input type="number" id="newTarget" value="1" min="1" max="99" inputmode="numeric">
+    <div class="lbl">An welchen Tagen?</div>
+    <div class="chips" id="days"></div>
+    <button class="btn full" id="addBtn">Hinzufügen</button>
+    <div class="lbl" style="margin-top:14px">Ideen zum Antippen</div>
+    <div class="chips" id="ideas"></div>
+  </div>
+
+  <div class="head"><h2>Meine Habits</h2></div>
+  <div class="card" id="manageList"></div>
+
+  <div class="head"><h2>Tägliche Erinnerung</h2></div>
+  <div class="card">
+    <div class="row">
+      <input type="time" id="remTime" value="08:00">
+      <button class="btn" id="icsBtn" style="white-space:nowrap">In Kalender</button>
+    </div>
+    <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="evenOn" checked> Zusätzlich abends abhaken um
+      <input type="time" id="evenTime" value="21:00" style="width:120px;padding:8px"></label>
+    <div class="note">Das legt täglich wiederkehrende Kalendereinträge mit Alarm an. Dein iPhone erinnert dich zuverlässig, auch wenn die App zu ist. Zum Ändern den alten Eintrag im Kalender löschen und neu anlegen.</div>
+  </div>
+
+  <div class="head"><h2>Backup</h2></div>
+  <div class="card">
+    <div class="row">
+      <button class="btn alt" id="exportBtn" style="flex:1">Exportieren</button>
+      <button class="btn alt" id="importBtn" style="flex:1">Importieren</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    <div class="note">Deine Daten liegen nur auf diesem Gerät. Mach ab und zu ein Backup, besonders bevor du die App vom Home-Bildschirm löschst.</div>
+    <button class="btn danger full" id="resetBtn">Alle Daten löschen</button>
+  </div>
+</section>
+
+<nav>
+  <button data-tab="today" class="on"><span>✅</span>Heute</button>
+  <button data-tab="stats"><span>📊</span>Statistik</button>
+  <button data-tab="focus"><span>⏱️</span>Fokus</button>
+  <button data-tab="manage"><span>⚙️</span>Verwalten</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+(function(){
+  var KEY='habits.v2',OLD='habits.v1';
+  var QUOTES=[
+    'Kleine Schritte, jeden Tag. Das schlägt jeden großen Plan, der nie startet.',
+    'Du musst nicht motiviert sein. Du musst nur anfangen.',
+    'Disziplin ist die Brücke zwischen Zielen und Ergebnissen.',
+    'Jeder Haken heute ist eine Stimme für die Person, die du sein willst.',
+    'Fortschritt, nicht Perfektion.',
+    'Du wirst nicht besser durch Wollen, sondern durch Wiederholen.',
+    'Ein schlechter Tag mit Habit ist besser als ein guter ohne.',
+    'Heute zählt. Gestern ist vorbei, morgen noch nicht da.',
+    'Gewohnheiten sind Zinseszins für dein Leben.',
+    'Wer sich selbst vertraut, hält kleine Versprechen an sich selbst.'
+  ];
+  var TIPS=[
+    'Formuliere „Nach X mache ich Y“. Ein fester Auslöser macht den Start deutlich leichter.',
+    '2-Minuten-Regel: Mach den Habit am Anfang so klein, dass er in 2 Minuten klappt.',
+    'Ein verpasster Tag ruiniert nichts. Wichtig ist, dass du am nächsten Tag weitermachst.',
+    'Habit-Stacking: Hänge einen neuen Habit an einen, den du schon automatisch machst.',
+    'Leg Sportsachen oder Buch schon am Abend sichtbar hin.',
+    'Starte mit 1 bis 3 Habits. Zu viele auf einmal halten selten durch.',
+    'Bis etwas automatisch läuft, dauert es oft Wochen bis Monate, im Schnitt grob zwei Monate.',
+    'Belohne dich direkt nach dem Habit mit etwas Kleinem.'
+  ];
+  var IDEAS=[
+    ['💧','Wasser trinken','',8],['🏃','30 Min Bewegung','',1],['📖','10 Min lesen','dem Abendessen',1],
+    ['🧘','5 Min meditieren','dem Aufstehen',1],['📓','Tagebuch schreiben','dem Zähneputzen abends',1],
+    ['🙏','3 Dinge, für die ich dankbar bin','dem Aufstehen',1],['🌅','Früh aufstehen','',1],
+    ['📵','Handy 1 Std vor dem Schlafen weglegen','',1],['🥗','Gemüse essen','dem Mittagessen',1],
+    ['🛏️','Vor 23 Uhr ins Bett','',1],['🧠','10 Min etwas Neues lernen','',1],['🚶','8.000 Schritte','',1],
+    ['🧹','10 Min aufräumen','der Arbeit',1],['🤸','5 Min dehnen','dem Aufstehen',1]
+  ];
+  var ANCHORS=['dem Aufstehen','dem Zähneputzen','dem Kaffee','dem Frühstück','dem Mittagessen','der Arbeit','dem Abendessen','dem Zähneputzen abends'];
+  var MOODS=['😞','😕','😐','🙂','😄'];
+  var WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  var WDORDER=[1,2,3,4,5,6,0];
+  var PRESETS=[[25,5],[50,10],[15,3]];
+
+  function pad(n){return n<10?'0'+n:''+n}
+  function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function parseKey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+  function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  function E(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function $(id){return document.getElementById(id)}
+  function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+
+  var state=load();
+  function newHabit(emoji,name,cue,target,sched){
+    return {id:uid(),emoji:emoji,name:name,cue:cue||'',target:target||1,sched:sched||[0,1,2,3,4,5,6],days:{},created:keyOf(new Date())};
+  }
+  function load(){
+    try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.habits)return fix(s)}catch(e){}
+    try{
+      var o=JSON.parse(localStorage.getItem(OLD));
+      if(o&&o.habits){
+        o.habits.forEach(function(h){
+          var first=null;Object.keys(h.days||{}).forEach(function(k){h.days[k]=1;if(!first||k<first)first=k});
+          h.cue='';h.target=1;h.sched=[0,1,2,3,4,5,6];h.created=first||keyOf(new Date());
+        });
+        return fix({habits:o.habits});
+      }
+    }catch(e){}
+    return fix({habits:[
+      newHabit('💧','Wasser trinken','',8),
+      newHabit('🏃','30 Min Bewegung'),
+      newHabit('📖','10 Min lesen','dem Abendessen'),
+      newHabit('🧘','5 Min meditieren','dem Aufstehen')
+    ]});
+  }
+  function fix(s){s.mood=s.mood||{};s.focus=s.focus||{};s.habits=s.habits||[];
+    s.habits.forEach(function(h){h.days=h.days||{};h.target=h.target||1;h.sched=h.sched||[0,1,2,3,4,5,6];h.cue=h.cue||'';h.created=h.created||keyOf(new Date())});
+    return s}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+  function cnt(h,k){return h.days[k]||0}
+  function isDone(h,k){return cnt(h,k)>=h.target}
+  function sched(h,d){return h.sched.indexOf(d.getDay())>=0}
+
+  // Serie mit Gnade: ein verpasster Tag unterbricht die Serie nicht, zwei in Folge schon.
+  function streak(h){
+    var today=new Date(),n=0,miss=0;
+    var skip=sched(h,today)&&!isDone(h,keyOf(today));
+    for(var i=skip?1:0;i<800;i++){
+      var d=addDays(today,-i),k=keyOf(d);
+      if(k<h.created)break;
+      if(!sched(h,d))continue;
+      if(isDone(h,k)){n++;miss=0}else{miss++;if(miss>=2)break}
+    }
+    return n;
+  }
+  function bestStreak(h){
+    var tk=keyOf(new Date()),cur=0,miss=0,best=0;
+    for(var d=parseKey(h.created);keyOf(d)<=tk;d=addDays(d,1)){
+      var k=keyOf(d);
+      if(!sched(h,d))continue;
+      if(isDone(h,k)){cur++;miss=0;if(cur>best)best=cur}
+      else if(k!==tk){miss++;if(miss>=2){cur=0;miss=0}}
+    }
+    return best;
+  }
+  function totalDone(h){var n=0;for(var k in h.days)if(isDone(h,k))n++;return n}
+  function rate(h,days){
+    var s=0,dn=0,now=new Date();
+    for(var i=0;i<days;i++){
+      var d=addDays(now,-i),k=keyOf(d);
+      if(k<h.created||!sched(h,d))continue;
+      if(i===0&&!isDone(h,k))continue;
+      s++;if(isDone(h,k))dn++;
+    }
+    return s?Math.round(dn/s*100):null;
+  }
+  function dayRatio(d){
+    var k=keyOf(d),s=0,dn=0;
+    state.habits.forEach(function(h){if(k<h.created||!sched(h,d))return;s++;if(isDone(h,k))dn++});
+    return s?dn/s:null;
+  }
+  function focusTotal(){var n=0;for(var k in state.focus)n+=state.focus[k];return n}
+  function xp(){var n=0;state.habits.forEach(function(h){n+=totalDone(h)*10});return n+focusTotal()*5}
+
+  var toastT;
+  function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600)}
+  function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+  function tap(h){
+    var k=keyOf(new Date()),c=cnt(h,k),was=isDone(h,k);
+    if(c>=h.target)delete h.days[k];else h.days[k]=c+1;
+    var now=isDone(h,k);
+    save();renderToday();renderStats();
+    vib(15);
+    if(now&&!was){
+      var today=new Date();
+      var next=state.habits.filter(function(y){return y.cue&&y.cue.toLowerCase()===h.name.toLowerCase()&&sched(y,today)&&!isDone(y,k)});
+      var open=state.habits.filter(function(y){return sched(y,today)&&!isDone(y,k)});
+      if(!open.length)toast('Perfekter Tag! Alles erledigt 🎉');
+      else if(next.length)toast('Nächster Schritt: '+next[0].emoji+' '+next[0].name);
+    }
+  }
+
+  function renderToday(){
+    var now=new Date(),tk=keyOf(now),hr=now.getHours();
+    $('greet').textContent=hr<11?'Guten Morgen 👋':hr<18?'Hallo 👋':'Guten Abend 👋';
+    $('date').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+    var doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+    var useTip=doy%2===0;
+    $('q').textContent=useTip?TIPS[(doy>>1)%TIPS.length]:QUOTES[(doy>>1)%QUOTES.length];
+    $('qlbl').textContent=useTip?'Tipp des Tages':'Impuls des Tages';
+
+    var s=0,dn=0;
+    state.habits.forEach(function(x){if(sched(x,now)){s++;if(isDone(x,tk))dn++}});
+    var p=s?Math.round(dn/s*100):0;
+    $('pct').textContent=p+'%';
+    $('arc').style.strokeDashoffset=226.2*(1-p/100);
+    $('heroT').textContent=!state.habits.length?'Leg deinen ersten Habit an':!s?'Heute frei 😌':(dn===s?'Perfekter Tag 🎉':dn+' von '+s+' erledigt');
+    var w=0,wm=0;
+    state.habits.forEach(function(x){for(var i=0;i<7;i++){var d=addDays(now,-i);if(keyOf(d)<x.created||!sched(x,d))continue;wm++;if(isDone(x,keyOf(d)))w++}});
+    $('heroS').textContent=wm?('Letzte 7 Tage: '+Math.round(w/wm*100)+'%'):'';
+
+    var list=$('list');clear(list);
+    if(!state.habits.length)list.appendChild(E('div','empty','Noch keine Habits. Füge unter „Verwalten“ einen hinzu.'));
+    var ordered=state.habits.filter(function(x){return sched(x,now)}).concat(state.habits.filter(function(x){return !sched(x,now)}));
+    ordered.forEach(function(x){
+      var on=sched(x,now),c=cnt(x,tk),done=isDone(x,tk);
+      var row=E('div','habit'+(on?'':' off'));
+      var label=done?'✓':(x.target>1&&c>0?c+'/'+x.target:x.emoji);
+      var b=E('button','check'+(done?' on':(c>0?' part':'')),label);
+      if(on)b.onclick=function(){tap(x)};else b.disabled=true;
+      var info=E('div','info');
+      info.appendChild(E('div','name',x.name+(x.target>1?'  ('+c+'/'+x.target+')':'')));
+      if(x.cue)info.appendChild(E('div','cue','🔗 Nach '+x.cue));
+      var st=streak(x);
+      info.appendChild(E('div','meta',!on?'Heute Ruhetag':(st>0?'🔥 '+st+(st===1?' Tag':' Tage')+' in Folge':'Starte heute deine Serie')));
+      var dots=E('div','dots');
+      for(var i=6;i>=0;i--){
+        var d=addDays(now,-i),k=keyOf(d);
+        var dc=E('div','dot'+(i===0?' today':''));
+        var cls=!sched(x,d)?'off':(isDone(x,k)?'on':(cnt(x,k)>0?'part':''));
+        dc.appendChild(E('i',cls));
+        dc.appendChild(document.createTextNode(WD[d.getDay()]));
+        dots.appendChild(dc);
+      }
+      info.appendChild(dots);
+      row.appendChild(b);row.appendChild(info);
+      list.appendChild(row);
+    });
+
+    var m=state.mood[tk]||{};
+    var mo=$('moods');clear(mo);
+    MOODS.forEach(function(e,i){
+      var btn=E('button','mood'+(m.m===i+1?' sel':''),e);
+      btn.onclick=function(){var cur=state.mood[tk]||{};cur.m=(cur.m===i+1)?0:i+1;state.mood[tk]=cur;save();renderToday();renderStats()};
+      mo.appendChild(btn);
+    });
+    var ta=$('moodNote');if(document.activeElement!==ta)ta.value=m.note||'';
+  }
+  $('moodNote').addEventListener('change',function(){
+    var tk=keyOf(new Date()),cur=state.mood[tk]||{};cur.note=this.value;state.mood[tk]=cur;save();
+  });
+
+  function renderStats(){
+    var now=new Date(),tk=keyOf(now);
+    // Level
+    var X=xp(),lvl=Math.floor(X/100)+1,part=X%100;
+    var lc=$('levelCard');clear(lc);
+    lc.appendChild(E('h2',null,'Level '+lvl));
+    var bar=E('div','bar'),fill=E('div');fill.style.width=part+'%';bar.appendChild(fill);lc.appendChild(bar);
+    lc.appendChild(E('div','note',X+' XP gesamt, noch '+(100-part)+' XP bis Level '+(lvl+1)+'. Jeder erledigte Habit gibt 10 XP, jede Fokus-Runde 5 XP.'));
+
+    // Heatmap (12 Wochen, Wochen als Spalten, Mo oben)
+    var heat=$('heat');clear(heat);
+    var start=addDays(now,-((now.getDay()+6)%7)-77);
+    for(var i=0;i<84;i++){
+      var d=addDays(start,i),k=keyOf(d),c=E('div','cell');
+      if(k>tk){c.className='cell fut'}
+      else{
+        var r=dayRatio(d),l=0;
+        if(r!==null&&r>0)l=r<=.34?1:(r<=.67?2:(r<1?3:4));
+        c.className='cell'+(l?' l'+l:'')+(k===tk?' today':'');
+        c.title=WD[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.: '+(r===null?'kein Habit':Math.round(r*100)+'%');
+      }
+      heat.appendChild(c);
+    }
+
+    // Wochenrückblick
+    function avg(from,to){var s=0,n=0;for(var i=from;i<to;i++){var r=dayRatio(addDays(now,-i));if(r!==null){s+=r;n++}}return n?Math.round(s/n*100):null}
+    var a=avg(0,7),b=avg(7,14);
+    var wc=$('weekCard');clear(wc);
+    wc.appendChild(E('h2',null,'Wochenrückblick'));
+    if(a===null){wc.appendChild(E('div','note','Noch keine Daten.'))}
+    else{
+      var diff=(b===null)?'':(a>b?'  ▲ besser als letzte Woche ('+b+'%)':(a<b?'  ▼ unter letzter Woche ('+b+'%)':'  = wie letzte Woche'));
+      wc.appendChild(E('div','meta','Diese Woche im Schnitt '+a+'%'+diff));
+      var rated=state.habits.map(function(h){return {h:h,r:rate(h,7)}}).filter(function(x){return x.r!==null}).sort(function(x,y){return y.r-x.r});
+      if(rated.length>1){
+        wc.appendChild(E('div','meta','Stärkster Habit: '+rated[0].h.emoji+' '+rated[0].h.name+' ('+rated[0].r+'%)'));
+        var last=rated[rated.length-1];
+        wc.appendChild(E('div','meta','Mehr Aufmerksamkeit: '+last.h.emoji+' '+last.h.name+' ('+last.r+'%)'));
+      }
+    }
+
+    // Abzeichen
+    var best=0,tot=0;
+    state.habits.forEach(function(h){best=Math.max(best,bestStreak(h));tot+=totalDone(h)});
+    var perfect=false;for(var j=0;j<90;j++){if(dayRatio(addDays(now,-j))===1){perfect=true;break}}
+    var B=[['🌱','Erste Woche',best>=7],['🔥','21 Tage',best>=21],['🏅','30 Tage',best>=30],['💎','66 Tage',best>=66],
+      ['👑','100 Tage',best>=100],['✅','100× erledigt',tot>=100],['🌟','Perfekter Tag',perfect],['⏱️','10 Fokus-Runden',focusTotal()>=10]];
+    var bg=$('badges');clear(bg);
+    B.forEach(function(x){var e=E('div','badge'+(x[2]?' got':''));e.appendChild(E('span',null,x[0]));e.appendChild(document.createTextNode(x[1]));bg.appendChild(e)});
+
+    // Pro Habit
+    var ph=$('perHabit');clear(ph);
+    if(!state.habits.length)ph.appendChild(E('div','note','Noch keine Habits.'));
+    state.habits.forEach(function(h){
+      var r=rate(h,30),t=totalDone(h),row=E('div','stat');
+      row.appendChild(E('div','name',h.emoji+' '+h.name));
+      row.appendChild(E('div','meta','Serie '+streak(h)+' · Bestwert '+bestStreak(h)+' · 30 Tage: '+(r===null?'–':r+'%')+' · gesamt '+t+'×'));
+      var bar=E('div','bar'),f=E('div');f.style.width=Math.min(t/66,1)*100+'%';bar.appendChild(f);row.appendChild(bar);
+      row.appendChild(E('div','note','Automatismus: '+Math.min(t,66)+' von 66 Wiederholungen'));
+      ph.appendChild(row);
+    });
+
+    // Stimmung
+    var ms=$('moodStrip');clear(ms);
+    for(var q=13;q>=0;q--){var mk=state.mood[keyOf(addDays(now,-q))];ms.appendChild(E('span',null,mk&&mk.m?MOODS[mk.m-1]:'·'))}
+  }
+
+  // Verwalten
+  var newSched=[0,1,2,3,4,5,6];
+  function renderManage(){
+    var days=$('days');clear(days);
+    WDORDER.forEach(function(n){
+      var c=E('button','chip'+(newSched.indexOf(n)>=0?' sel':''),WD[n]);
+      c.onclick=function(){var i=newSched.indexOf(n);if(i>=0)newSched.splice(i,1);else newSched.push(n);renderManage()};
+      days.appendChild(c);
+    });
+    var dl=$('cues');clear(dl);
+    ANCHORS.concat(state.habits.map(function(h){return h.name})).forEach(function(a){var o=E('option');o.value=a;dl.appendChild(o)});
+    var ideas=$('ideas');clear(ideas);
+    IDEAS.filter(function(i){return !state.habits.some(function(x){return x.name===i[1]})}).forEach(function(i){
+      var c=E('button','chip',i[0]+' '+i[1]);
+      c.onclick=function(){state.habits.push(newHabit(i[0],i[1],i[2],i[3]));save();renderAll();toast('Hinzugefügt: '+i[1])};
+      ideas.appendChild(c);
+    });
+    var ml=$('manageList');clear(ml);
+    if(!state.habits.length)ml.appendChild(E('div','note','Noch keine Habits.'));
+    state.habits.forEach(function(x){
+      var r=E('div','mrow');
+      var left=E('div',null,x.emoji+' '+x.name);left.style.minWidth='0';left.style.flex='1';
+      var ed=E('button','btn alt','✏️');ed.onclick=function(){var n=prompt('Neuer Name',x.name);if(n&&n.trim()){x.name=n.trim().slice(0,40);save();renderAll()}};
+      var del=E('button','btn danger','🗑️');del.onclick=function(){if(confirm('„'+x.name+'“ wirklich löschen?')){state.habits=state.habits.filter(function(y){return y.id!==x.id});save();renderAll()}};
+      r.appendChild(left);r.appendChild(ed);r.appendChild(del);ml.appendChild(r);
+    });
+  }
+  $('addBtn').onclick=function(){
+    var n=$('newName'),name=n.value.trim();
+    if(!name){n.focus();return}
+    if(!newSched.length){toast('Wähle mindestens einen Tag');return}
+    var t=Math.max(1,Math.min(99,parseInt($('newTarget').value,10)||1));
+    state.habits.push(newHabit($('newEmoji').value.trim()||'⭐',name,$('newCue').value.trim(),t,newSched.slice()));
+    n.value='';$('newCue').value='';$('newTarget').value=1;
+    save();renderAll();toast('Habit hinzugefügt');
+  };
+
+  // Kalender-Erinnerung
+  function ics(){
+    var now=new Date(),ds=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate());
+    var stamp=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+    var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Habits//DE','CALSCALE:GREGORIAN'];
+    function evt(time,summary){
+      var t=(time||'08:00').split(':'),e=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+t[0],+t[1]+15);
+      L.push('BEGIN:VEVENT','UID:habits-'+uid()+'@habits.local','DTSTAMP:'+stamp,
+        'DTSTART:'+ds+'T'+t[0]+t[1]+'00','DTEND:'+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())+'T'+pad(e.getHours())+pad(e.getMinutes())+'00',
+        'RRULE:FREQ=DAILY','SUMMARY:'+summary,'DESCRIPTION:Kleine Schritte zählen.',
+        'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+summary,'END:VALARM','END:VEVENT');
+    }
+    evt($('remTime').value,'Habits starten 💪');
+    if($('evenOn').checked)evt($('evenTime').value,'Habits abhaken ✅');
+    L.push('END:VCALENDAR');
+    download(L.join('\r\n'),'habits-erinnerung.ics','text/calendar');
+  }
+  function download(text,name,type){
+    var blob=new Blob([text],{type:type}),url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  }
+  $('icsBtn').onclick=ics;
+
+  // Backup
+  $('exportBtn').onclick=function(){download(JSON.stringify(state),'habits-backup-'+keyOf(new Date())+'.json','application/json')};
+  $('importBtn').onclick=function(){$('importFile').click()};
+  $('importFile').onchange=function(){
+    var f=this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var s=JSON.parse(r.result);
+        if(!s||!Array.isArray(s.habits))throw 0;
+        if(confirm('Aktuelle Daten durch das Backup ersetzen?')){state=fix(s);save();renderAll();toast('Backup geladen')}
+      }catch(e){toast('Datei ist kein gültiges Backup')}
+    };
+    r.readAsText(f);this.value='';
+  };
+  $('resetBtn').onclick=function(){
+    if(confirm('Wirklich ALLE Habits und Daten löschen?')){state=fix({habits:[]});save();renderAll()}
+  };
+
+  // Fokus-Timer
+  var preset=0,mode='focus',running=false,endAt=0,remain=PRESETS[0][0]*60,tick=null;
+  function fmt(s){s=Math.max(0,Math.ceil(s));return pad(Math.floor(s/60))+':'+pad(s%60)}
+  function renderFocus(){
+    var seg=$('presets');clear(seg);
+    PRESETS.forEach(function(p,i){
+      var c=E('button','chip'+(i===preset?' sel':''),p[0]+' / '+p[1]+' Min');
+      c.onclick=function(){if(running)return;preset=i;mode='focus';remain=p[0]*60;renderFocus()};
+      seg.appendChild(c);
+    });
+    $('clock').textContent=fmt(remain);
+    $('phase').textContent=mode==='focus'?'Fokus':'Pause';
+    $('tStart').textContent=running?'Pause':'Start';
+    var n=state.focus[keyOf(new Date())]||0;
+    $('focusToday').textContent='Fokus-Runden heute: '+n+' · gesamt: '+focusTotal();
+  }
+  function beep(){
+    try{
+      var C=window.AudioContext||window.webkitAudioContext,a=new C(),o=a.createOscillator(),g=a.createGain();
+      o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.5);
+    }catch(e){}
+  }
+  function loop(){
+    remain=(endAt-Date.now())/1000;
+    if(remain<=0){
+      clearInterval(tick);running=false;
+      if(mode==='focus'){var k=keyOf(new Date());state.focus[k]=(state.focus[k]||0)+1;save();mode='break';remain=PRESETS[preset][1]*60;toast('Fokus-Runde geschafft! +5 XP 🎉');renderStats()}
+      else{mode='focus';remain=PRESETS[preset][0]*60;toast('Pause vorbei. Bereit für die nächste Runde?')}
+      beep();vib([200,100,200]);
+    }
+    renderFocus();
+  }
+  $('tStart').onclick=function(){
+    if(running){clearInterval(tick);running=false;renderFocus();return}
+    running=true;endAt=Date.now()+remain*1000;tick=setInterval(loop,250);renderFocus();
+  };
+  $('tReset').onclick=function(){clearInterval(tick);running=false;mode='focus';remain=PRESETS[preset][0]*60;renderFocus()};
+
+  // Tabs
+  var navs=document.querySelectorAll('nav button');
+  Array.prototype.forEach.call(navs,function(b){
+    b.onclick=function(){
+      Array.prototype.forEach.call(navs,function(x){x.classList.toggle('on',x===b)});
+      ['today','stats','focus','manage'].forEach(function(t){$('t-'+t).classList.toggle('on',t===b.getAttribute('data-tab'))});
+      window.scrollTo(0,0);
+    };
+  });
+
+  function renderAll(){renderToday();renderStats();renderManage();renderFocus()}
+
+  // Icon zur Laufzeit zeichnen (für den Home-Bildschirm)
+  try{
+    var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');
+    var g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#5eead4');g.addColorStop(1,'#818cf8');
+    x.fillStyle=g;x.fillRect(0,0,180,180);
+    x.strokeStyle='#0b1020';x.lineWidth=18;x.lineCap='round';x.lineJoin='round';
+    x.beginPath();x.moveTo(52,94);x.lineTo(80,122);x.lineTo(130,62);x.stroke();
+    var u=c.toDataURL('image/png');$('touchicon').href=u;$('favicon').href=u;
+  }catch(e){}
+
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){if(running)loop();renderToday();renderStats()}});
+  renderAll();
+})();
+</script>
+</body>
+</html>
